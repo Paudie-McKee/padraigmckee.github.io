@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Task board</title>
-<meta name="claude:search" content="A personal Kanban task board with PhD and Personal boards: columns of task cards you drag between lists, and a detail panel with due dates, coloured type labels, a description and a checklist. A task can sit in several lists at once. Completed tasks move to a Completed page with daily, weekly and monthly counts, a breakdown by type and a weekly report, and timed reminders can be set. Similar to Trello-style to-do boards.">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar"]}</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10223a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasks">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
@@ -27,8 +33,8 @@ h2{font-size:22px}
 /* top bar */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;background:var(--bar);color:#fff;position:sticky;top:0;z-index:5}
 .brand{font:600 21px Outfit,sans-serif;color:#fff;text-decoration:none;white-space:nowrap}
-.tabs{display:flex;gap:2px;overflow-x:auto}
-.tabs a{color:#c4d6e8;text-decoration:none;padding:0 12px;border-radius:8px;font-weight:500;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{color:#c4d6e8;text-decoration:none;padding:0 12px;border-radius:8px;font-weight:500;white-space:nowrap;min-height:44px;display:flex;align-items:center;flex:none}
 .tabs a:hover{color:#fff}
 .tabs a[aria-current=page]{background:rgba(255,255,255,.15);color:#fff}
 .tools{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
@@ -50,7 +56,7 @@ body.boardv #view{flex:1;display:flex;flex-direction:column}
 .stats .warn b{color:light-dark(#9c1420,#ff7078)}
 .note{width:100%;font-weight:500}
 .clr{background:var(--bar);color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
-.board{flex:1;min-height:0;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:10px 16px 20px;scroll-snap-type:x proximity}
+.board{flex:1;min-height:0;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:10px 16px 20px;scroll-snap-type:x proximity;scroll-padding-inline:16px}
 .list{flex:0 0 284px;max-height:100%;display:flex;flex-direction:column;background:var(--list);border-radius:12px;box-shadow:0 1px 0 rgba(16,34,58,.18);scroll-snap-align:start}
 @media(max-width:600px){.list,.addlist{flex-basis:84vw!important}}
 .lhead{display:flex;align-items:center;gap:2px;padding:8px 6px 4px 8px}
@@ -62,8 +68,8 @@ body.boardv #view{flex:1;display:flex;flex-direction:column}
 .icon:hover{background:var(--hov);color:var(--ink)}
 .cards{overflow-y:auto;padding:4px 8px 2px;display:flex;flex-direction:column;gap:8px;min-height:10px}
 .card{background:var(--card);border-radius:10px;padding:9px 10px 9px 40px;position:relative;box-shadow:0 1px 1px rgba(16,34,58,.2);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:none}
+body.page .card{border:1px solid var(--line);box-shadow:none}
 .card:hover{box-shadow:0 0 0 2px var(--blue)}
-.card.dim{opacity:.35}
 .tick{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);background:none;cursor:pointer;padding:0}
 .tick::before{content:"";position:absolute;inset:-10px}
 .tick:hover{border-color:var(--green);background:var(--green)}
@@ -71,6 +77,7 @@ body.boardv #view{flex:1;display:flex;flex-direction:column}
 .tl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
 .tl span{font-size:13px;font-weight:600;line-height:20px;padding:0 8px;border-radius:999px;background:var(--c);color:#fff}
 .ttl{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
 .badges{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;color:var(--mute);font-size:13px}
 .badges:empty{display:none}
 .badges span{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:6px}
@@ -84,7 +91,8 @@ body.boardv #view{flex:1;display:flex;flex-direction:column}
 .composer textarea,.addlist input{width:100%;font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--line);padding:8px;background:var(--card);color:var(--ink);resize:none;margin-bottom:6px}
 .primary{background:var(--acc);color:#10223a;border:0;font-weight:600;padding:0 16px;min-height:44px;border-radius:8px;cursor:pointer}
 .primary:hover{background:#ff8f3d}
-.addlist{flex:0 0 284px;border:0;border-radius:12px;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.07));color:var(--ink);padding:8px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:0;cursor:pointer;min-height:48px;font-weight:600}
+.primary:disabled{opacity:.6;cursor:default}
+.addlist{flex:0 0 284px;border:0;border-radius:12px;background:light-dark(rgba(255,255,255,.35),rgba(255,255,255,.07));color:var(--ink);padding:8px;text-align:left;display:flex;flex-direction:column;align-items:stretch;cursor:pointer;min-height:48px;font-weight:600}
 button.addlist{flex-direction:row;align-items:center;gap:6px;padding:0 14px}
 button.addlist:hover{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12))}
 .empty{color:light-dark(#10223a,#e7eef7);padding:12px 4px;font-weight:500}
@@ -98,10 +106,10 @@ button.addlist:hover{background:light-dark(rgba(255,255,255,.55),rgba(255,255,25
 #panel h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:20px 0 6px;display:flex;justify-content:space-between}
 #panel .hint{margin:-4px 0 8px;font-size:14px;color:var(--mute)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-main input,main select,main textarea,#panel input,#panel select,#panel textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+main input,main select,main textarea,#panel input,#panel select,#panel textarea,#modal input,#modal select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
 #p-title{font:600 24px/1.2 Outfit,sans-serif;width:100%;border-color:transparent;background:transparent;resize:none;padding:6px;margin-top:4px}
 #p-title:hover{background:var(--list)}
-#p-desc{width:100%;resize:vertical}
+#p-desc,#p-note{width:100%;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--list);color:var(--ink);font-weight:500;font-size:15px;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
@@ -117,11 +125,19 @@ main input,main select,main textarea,#panel input,#panel select,#panel textarea{
 #p-check li.dn .ci{text-decoration:line-through;color:var(--mute)}
 #p-addcheck{display:flex;gap:8px;margin-top:6px}
 #p-addcheck input{flex:1}
+#p-addnote .row{margin-top:6px}
+.feed{list-style:none;margin:10px 0 0;padding:0}
+.feed li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.feed li div{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.feed li.note div{background:var(--list);border-radius:8px;padding:8px 10px}
+.feed li.sys div{color:var(--mute);font-size:14px}
+.feed time{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .pfoot{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
 .danger{background:none;border:1px solid var(--red);color:var(--red);min-height:44px;padding:0 16px;border-radius:8px;cursor:pointer;font-weight:600}
 .danger:hover{background:var(--red);color:#fff}
 .sec2{border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;border-radius:8px;cursor:pointer;font-weight:500}
 .sec2:hover{background:var(--hov)}
+.sec2:disabled{opacity:.5;cursor:default}
 
 /* pages */
 .band{background:var(--band);color:light-dark(#10223a,#fff);padding:28px 16px 26px}
@@ -131,9 +147,11 @@ main input,main select,main textarea,#panel input,#panel select,#panel textarea{
 .ptop h1{font-size:clamp(32px,5vw,50px)}
 .band p{max-width:70ch;margin:8px 0 0;font-size:17px}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs.f3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fig{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.07));border-radius:12px;padding:14px 16px}
 .fig b{font:600 clamp(36px,6vw,54px)/1 Outfit,sans-serif;display:block}
+.fig b.warn{color:light-dark(#9c1420,#ff7078)}
 .fig span{font-weight:500}
 .fig small{display:block;font-size:14px;margin-top:2px}
 .shead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
@@ -164,6 +182,36 @@ pre#report{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--list);pa
 .logrow time{color:var(--mute);font-size:14px}
 .pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mute)}
 
+/* today */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 24px}
+.tsec h2{font-size:20px;margin-bottom:10px;display:flex;gap:8px;align-items:baseline}
+.tsec h2 small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.tsec .stack{display:flex;flex-direction:column;gap:8px}
+.qadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.qadd input{flex:1 1 220px}
+.band .qadd input,.band .qadd select{border-color:transparent}
+
+/* calendar */
+.calnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.calnav h2{min-width:190px}
+.calwrap{overflow:hidden;border:1px solid var(--line);border-radius:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wdh{font-size:13px;font-weight:600;color:var(--mute);padding:8px 6px;background:var(--list);border-bottom:1px solid var(--line)}
+.cd{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px 6px;cursor:pointer;background:var(--page);text-align:left;display:block;font:inherit;color:inherit;border-top:0;border-left:0}
+.cd:nth-child(7n){border-right:0}
+.cd.out{background:light-dark(#f5f9fc,#0f1e33);color:var(--mute)}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.cd.drop{background:var(--hov)}
+.dn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:999px;font-weight:600;font-size:14px}
+.cd.now .dn{background:var(--acc);color:#10223a}
+.cc{display:block;width:100%;text-align:left;font-size:13px;line-height:22px;padding:0 6px;border-radius:5px;border:0;background:var(--c);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cc.over{outline:2px solid #d92d3a;outline-offset:-2px}
+.more{font-size:13px;color:var(--mute);margin-top:2px}
+.dots{display:none}
+@media(max-width:640px){.cd{min-height:62px;padding:3px}.cd .cc,.cd .more{display:none}.cd .dots{display:block;font-size:13px;font-weight:600;color:var(--blue);padding-left:4px}}
+.ghostchip{position:fixed;pointer-events:none;z-index:50;width:160px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+
+/* settings */
 .rem{display:grid;grid-template-columns:auto 130px minmax(0,1fr);gap:10px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .rem .rrow{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:600px){.rem{grid-template-columns:auto minmax(0,1fr)}.rem .rtext{grid-column:1/-1}.rem .rrow{grid-column:1/-1}}
@@ -176,9 +224,21 @@ pre#report{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--list);pa
 .sw:checked::after{left:23px}
 .ty{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;max-width:560px}
 .ty input[type=color]{width:56px;padding:4px;cursor:pointer}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;max-width:620px}
 .desk{background:var(--list);border-radius:12px;padding:16px;max-width:760px}
 .desk p{margin:0 0 10px}
 .foot{padding:30px 16px 40px;color:var(--mute);font-size:14px}
+body.auth{background:var(--sky);min-height:100dvh}
+body.auth .tools,body.auth .tabs{display:none}
+.authbox{max-width:420px;margin:8vh auto 40px;background:var(--page);border-radius:16px;padding:28px 24px;box-shadow:0 10px 40px rgba(16,34,58,.25)}
+.authbox h1{font-size:36px;margin-bottom:6px}
+.authbox p{color:var(--mute);margin:0 0 18px}
+.authbox label{display:block;font-weight:500;margin:12px 0 4px}
+.authbox input{width:100%}
+.authbox .primary{width:100%;margin-top:18px}
+.authbox .msg{margin-top:14px;font-weight:500}
+.authbox .msg.err{color:var(--red)}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:10px 0;min-height:44px;text-decoration:underline}
 
 /* overlays */
 #toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(460px,calc(100% - 24px))}
@@ -197,15 +257,10 @@ pre#report{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--list);pa
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body class="boardv">
+<body class="auth page">
 <header class="top">
-  <a class="brand" href="#phd">Task board</a>
-  <nav class="tabs" id="tabs" aria-label="Views">
-    <a href="#phd" data-v="phd">PhD</a>
-    <a href="#personal" data-v="personal">Personal</a>
-    <a href="#completed" data-v="completed">Completed</a>
-    <a href="#reminders" data-v="reminders">Reminders</a>
-  </nav>
+  <a class="brand" href="#today">Task board</a>
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
   <div class="tools">
     <input class="bt" id="q" type="search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off">
     <select class="bt" id="fType" aria-label="Filter by type"><option value="">All types</option></select>
@@ -227,8 +282,11 @@ pre#report{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--list);pa
 <aside id="panel" hidden aria-label="Task details"></aside>
 <div id="modal" hidden></div>
 <div id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 {
+const SB_URL='https://sogzdttuisijovyrufbl.supabase.co',SB_KEY='sb_publishable_oGwed9pVpu6u-WAD0UQagA_VWJ6uIP3';
+const VAPID_PUBLIC='BKtmETg8E4_tJ8dvSctj87_QHagnRbgqj9mRlQaNpeKyaRz9_ng9GXWb6pvAfMBvZ1xpblWV27iLQhKRrGiuYk8';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -240,8 +298,11 @@ const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const wk0=d=>{const x=day0(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const fmtD=d=>DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];
+const fmtDT=ms=>{const d=new Date(ms),t=pad(d.getHours())+':'+pad(d.getMinutes());return(ymd(d)===ymd(new Date())?'Today':d.getDate()+' '+MN[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''))+', '+t};
 const daysTo=s=>Math.round((pd(s)-day0(new Date()))/864e5);
 const col=x=>/^#[0-9a-f]{3,8}$/i.test(String(x))?x:'#8a94a6';
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -250,12 +311,13 @@ clock:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circl
 check:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 desc:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
 link:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+rep:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 7a5 5 0 0 1 8.6-3.4L13 5M13 9a5 5 0 0 1-8.6 3.4L3 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13 2v3h-3M3 14v-3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+note:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3h10v7l-3 3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
 x:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 dots:'<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor"/></svg>',
 plus:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
 
-const BOARDS=[{id:'phd',name:'PhD'},{id:'personal',name:'Personal'}];
 const PAL=['#1f7ae0','#6b5bd6','#2fa36b','#d08a00','#d92d3a','#6f7b8f','#c43d8c','#0f95a3'];
 const DEF={
  labels:[{id:'admin',name:'Admin',color:'#6f7b8f'},{id:'deep',name:'Deep work',color:'#6b5bd6'},{id:'phd',name:'PhD',color:'#1f7ae0'},{id:'personal',name:'Personal',color:'#2fa36b'},{id:'writing',name:'Writing',color:'#d08a00'},{id:'reading',name:'Reading',color:'#0f95a3'}],
@@ -267,44 +329,70 @@ const DEF={
   {id:'r5',on:true,time:'09:00',days:[1,2,3,4,5],text:'Overdue tasks',act:'overdue',kind:'overdue'}]
 };
 const ACTS=[['','Just remind me'],['today','Show tasks due today'],['tomorrow','Show tasks due by tomorrow'],['nextweek','Show tasks due next week'],['overdue','Show overdue tasks']];
-const VIEWS=['phd','personal','completed','reminders'];
+const REPEATS=[['','Does not repeat'],['daily','Every day'],['weekdays','Every weekday (Mon to Fri)'],['weekly','Every week'],['fortnightly','Every 2 weeks'],['monthly','Every month'],['yearly','Every year']];
+const FIXED=['today','calendar','completed','settings'];
 
-let lists={},cards={},settings=null,ok={l:0,c:0,s:0},db=null,status='loading';
-let view='phd',q='',fType='',fDue='',link=false,composing=null,addingList=false,openId=null,pending=false,drag=null,pend=null,justDragged=false;
+let boards={},lists={},cards={},settings=null,ok={l:0,c:0,s:0},status='loading';
+let view='today',q='',fType='',fDue='',link=false,composing=null,addingList=false,openId=null,pending=false,drag=null,pend=null,justDragged=false;
 let cBoard='all',cPeriod='week',cTrend='daily';
-let desk=null,deskPerm={},deskInstall='unavailable';
-const firedMem=new Set();
+let calMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),calSel=ymd(new Date()),calBoard='all';
+let sb=null,user=null,authMode='in',authMsg='',authErr=false,installEvt=null,boardsChecked=false,tzChecked=false;
+const recent={},firedMem=new Set();
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 
-const sett=()=>{const s=settings||DEF;return{labels:s.labels||[],reminders:s.reminders||[]}};
+const sett=()=>{const s=settings||DEF;return{labels:s.labels||[],reminders:s.reminders||[],email:s.email||null,tz:s.tz||null}};
+const emailCfg=()=>({on:true,day:5,time:'16:30',to:(user&&user.email)||'',...(sett().email||{})});
 const labelsById=()=>Object.fromEntries(sett().labels.map(l=>[l.id,l]));
-const isBoard=()=>BOARDS.some(b=>b.id===view);
-const boardName=id=>(BOARDS.find(b=>b.id===id)||{}).name||id;
-const lastBoard=()=>isBoard()?view:(BOARDS.some(b=>b.id===ls.get('lastBoard'))?ls.get('lastBoard'):'phd');
+const boardArr=()=>Object.values(boards).sort((a,b)=>(a.order||0)-(b.order||0));
+const isBoard=()=>!!boards[view];
+const boardName=id=>boards[id]?boards[id].name:'Deleted board';
+const cardBoard=c=>boards[c.board]?boards[c.board].name:(c.bname||'Deleted board');
+const lastBoard=()=>isBoard()?view:(boards[ls.get('lastBoard')]?ls.get('lastBoard'):((boardArr()[0]||{}).id||'today'));
 const boardLists=b=>Object.values(lists).filter(l=>l.board===b).sort((a,c)=>(a.order||0)-(c.order||0));
-const openCards=b=>Object.values(cards).filter(c=>!c.done&&c.board===b);
+const openCards=b=>Object.values(cards).filter(c=>!c.done&&(!b||c.board===b));
 const pos=(c,l)=>c.pos&&c.pos[l]!=null?c.pos[l]:0;
 const maxPos=l=>Math.max(0,...Object.values(cards).filter(c=>!c.done&&c.lists.includes(l)).map(c=>pos(c,l)));
-const norm=c=>{c.lists=Array.isArray(c.lists)?c.lists:[];c.pos=c.pos&&typeof c.pos==='object'?c.pos:{};c.labels=Array.isArray(c.labels)?c.labels:[];c.check=Array.isArray(c.check)?c.check:[];c.title=String(c.title??'');c.desc=String(c.desc??'');return c};
+const norm=c=>{c.lists=Array.isArray(c.lists)?c.lists:[];c.pos=c.pos&&typeof c.pos==='object'?c.pos:{};c.labels=Array.isArray(c.labels)?c.labels:[];c.check=Array.isArray(c.check)?c.check:[];c.log=Array.isArray(c.log)?c.log:[];c.title=String(c.title??'');c.desc=String(c.desc??'');c.repeat=c.repeat||'';return c};
+const addLog=(c,text,kind='sys')=>{c.log=[...(c.log||[]),{id:uid(),at:Date.now(),kind,text}].slice(-80)};
+const listName=id=>lists[id]?lists[id].name:'a list';
 
 /* ---------- saving ---------- */
 const chain={};
 function save(path,data,op='set'){
- if(!db){toast('Not connected, so this change won’t be saved. Sign in to Claude and reload.');return}
- const run=()=>op==='del'?db.doc(path).delete():db.doc(path).set(data);
+ if(!sb||!user){toast('You’re signed out, so this change won’t be saved.');return}
+ recent[path]=Date.now();
+ const run=async()=>{
+  const r=op==='del'?await sb.from('docs').delete().eq('path',path):await sb.from('docs').upsert({user_id:user.id,path,data,updated_at:new Date().toISOString()},{onConflict:'user_id,path'});
+  if(r.error)throw r.error;
+ };
  chain[path]=(chain[path]||Promise.resolve()).then(run).catch(e=>{console.error(e);toast('Couldn’t save a change. Check your connection.')});
 }
 function putCard(c){cards[c.id]=c;save('cards/'+c.id,c)}
 function putList(l){lists[l.id]=l;save('lists/'+l.id,l)}
+function putBoard(b){boards[b.id]=b;save('boards/'+b.id,b)}
+function delCard(id){delete cards[id];save('cards/'+id,null,'del')}
 
 /* ---------- rendering ---------- */
 const focusField=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function soft(){if(drag||focusField()){pending=true;return}render()}
+let tabsKey='';
+function renderTabs(){
+ const t=[['today','Today'],...boardArr().map(b=>[b.id,b.name]),['calendar','Calendar'],['completed','Completed'],['settings','Settings']];
+ const k=JSON.stringify(t)+view;if(k===tabsKey)return;tabsKey=k;
+ $('#tabs').innerHTML=t.map(([v,l])=>`<a href="#${esc(v)}"${v===view?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+ const cur=$('#tabs [aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function render(){
  pending=false;
+ if(!user||recovering){document.body.className='auth page';renderAuth();return}
+ if(!FIXED.includes(view)&&!boards[view]){
+  if(!ok.l){document.body.className='page';renderTabs();V.innerHTML='<div class="sec"><div class="wrap"><p class="muted">Loading your boards…</p></div></div>';return}
+  view=lastBoard();if(!boards[view])view='today';history.replaceState(null,'','#'+view);
+ }
+ if(isBoard())ls.set('lastBoard',view);
  document.body.className=isBoard()?'boardv':'page';
- $$('#tabs a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(isBoard())renderBoard();else if(view==='completed')renderDone();else renderRem();
+ renderTabs();
+ if(isBoard())renderBoard();else if(view==='today')renderToday();else if(view==='calendar')renderCal();else if(view==='completed')renderDone();else renderSettings();
 }
 function matches(c){
  if(fType&&!c.labels.includes(fType))return false;
@@ -320,7 +408,7 @@ function matches(c){
    if(fDue==='nextweek'&&!(d>=addD(ws,7)&&d<addD(ws,14)))return false;
   }
  }
- if(q){const hay=(c.title+' '+c.desc+' '+c.check.map(i=>i.text).join(' ')).toLowerCase();if(!hay.includes(q.toLowerCase()))return false}
+ if(q){const hay=(c.title+' '+c.desc+' '+c.check.map(i=>i.text).join(' ')+' '+c.log.filter(x=>x.kind==='note').map(x=>x.text).join(' ')).toLowerCase();if(!hay.includes(q.toLowerCase()))return false}
  return true;
 }
 function dueInfo(s){
@@ -328,26 +416,29 @@ function dueInfo(s){
  const t=n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':(n>1&&n<7?DN[d.getDay()]:d.getDate()+' '+MN[d.getMonth()]);
  return{t,cls:n<0?'over':n<=1?'soon':''};
 }
-function cardHTML(c,lid){
+function cardHTML(c,lid,meta){
  const L=labelsById(),labs=c.labels.map(id=>L[id]).filter(Boolean),di=dueInfo(c.due),ch=c.check,cd=ch.filter(i=>i.done).length;
- const others=c.lists.filter(x=>x!==lid&&lists[x]).map(x=>lists[x].name);
+ const others=lid?c.lists.filter(x=>x!==lid&&lists[x]).map(x=>lists[x].name):[];
+ const notes=c.log.filter(x=>x.kind==='note').length;
  return `<article class="card" data-id="${esc(c.id)}" tabindex="0"><button class="tick" aria-label="Mark complete: ${esc(c.title)}"></button>`+
  (labs.length?`<div class="tl">${labs.map(l=>`<span style="--c:${col(l.color)}">${esc(l.name)}</span>`).join('')}</div>`:'')+
- `<div class="ttl">${esc(c.title)}</div><div class="badges">`+
+ `<div class="ttl">${esc(c.title)}</div>`+(meta?`<div class="meta">${esc(meta)}</div>`:'')+`<div class="badges">`+
  (di?`<span class="due ${di.cls}">${I.clock}${esc(di.t)}</span>`:'')+
+ (c.repeat?`<span title="${esc((REPEATS.find(r=>r[0]===c.repeat)||['',''])[1])}">${I.rep}</span>`:'')+
  (ch.length?`<span class="${cd===ch.length?'full':''}">${I.check}${cd}/${ch.length}</span>`:'')+
  (c.desc?`<span title="Has a description">${I.desc}</span>`:'')+
+ (notes?`<span title="${plural(notes,'note')}">${I.note}${notes}</span>`:'')+
  (others.length?`<span title="Also in: ${esc(others.join(', '))}">${I.link}${others.length+1} lists</span>`:'')+
  `</div></article>`;
 }
+const where=c=>cardBoard(c)+' › '+c.lists.filter(l=>lists[l]).map(listName).join(', ');
 function renderBoard(){
- const b=BOARDS.find(x=>x.id===view),lsx=boardLists(view),oc=openCards(view);
+ const b=boards[view],lsx=boardLists(view),oc=openCards(view);
  const over=oc.filter(c=>c.due&&daysTo(c.due)<0).length,tod=oc.filter(c=>c.due&&daysTo(c.due)===0).length;
  const t0=+day0(new Date()),doneT=Object.values(cards).filter(c=>c.done&&c.board===view&&c.doneAt>=t0).length;
  const filt=q||fType||fDue;
- const msg={loading:'',slow:'Still connecting to your saved tasks…',nodb:'Sign in to Claude to load and save your tasks.',err:'Couldn’t reach your saved tasks. Changes may not be saved.'}[status]||'';
+ const msg={slow:'Still connecting to your saved tasks…',err:'Couldn’t reach your saved tasks. Changes may not be saved.'}[status]||'';
  let h=`<div class="bhead"><h1>${esc(b.name)}</h1>`+(ok.c?`<div class="stats"><span><b>${oc.length}</b> open</span><span><b>${tod}</b> due today</span><span class="${over?'warn':''}"><b>${over}</b> overdue</span><span><b>${doneT}</b> done today</span></div>`:'')+(filt?`<button class="clr" id="clearF">Clear filters</button>`:'')+(msg?`<div class="note">${esc(msg)}</div>`:'')+`</div><div class="board" id="board">`;
- if(!ok.l&&status==='loading')h+=`<div class="empty">Loading your board…</div>`;
  h+=lsx.map(l=>{
   const cs=oc.filter(c=>c.lists.includes(l.id)).sort((a,c)=>pos(a,l.id)-pos(c,l.id)),vis=cs.filter(matches);
   return `<section class="list" data-id="${esc(l.id)}"><div class="lhead"><input class="lname" value="${esc(l.name)}" aria-label="List name" data-id="${esc(l.id)}"><span class="cnt">${filt?vis.length+' of ':''}${cs.length}</span><button class="icon lmenu" data-id="${esc(l.id)}" aria-label="Actions for list ${esc(l.name)}">${I.dots}</button></div><div class="cards" data-list="${esc(l.id)}">${vis.map(c=>cardHTML(c,l.id)).join('')}</div>`+
@@ -360,33 +451,105 @@ function renderBoard(){
  h+=`</div>`;
  const old=$('#board'),sl=old?old.scrollLeft:0,st={};
  $$('.cards').forEach(e=>st[e.dataset.list]=e.scrollTop);
- $('#view').innerHTML=h;
+ V.innerHTML=h;
  const nb=$('#board');if(nb)nb.scrollLeft=sl;
  $$('.cards').forEach(e=>{if(st[e.dataset.list])e.scrollTop=st[e.dataset.list]});
  if(composing){const t=$('.composer textarea');if(t){t.focus();t.closest('.list').querySelector('.cards').scrollTop=1e6}}
  if(addingList)$('#addListF input')?.focus();
 }
 
+/* ---------- today ---------- */
+function todayListFor(b){const ls_=boardLists(b);return ls_.find(l=>/\btoday\b/i.test(l.name))||ls_[0]}
+function boardOptions(sel){return boardArr().map(b=>`<option value="${esc(b.id)}"${b.id===sel?' selected':''}>${esc(b.name)}</option>`).join('')}
+function renderToday(){
+ const now=new Date(),oc=openCards(),t0=+day0(now);
+ const byDue=(a,b)=>(a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:0;
+ const over=oc.filter(c=>c.due&&daysTo(c.due)<0).sort(byDue);
+ const tod=oc.filter(c=>c.due&&daysTo(c.due)===0);
+ const shown=new Set([...over,...tod].map(c=>c.id));
+ const inToday=oc.filter(c=>!shown.has(c.id)&&c.lists.some(l=>lists[l]&&/\btoday\b/i.test(lists[l].name)));
+ const tom=oc.filter(c=>c.due&&daysTo(c.due)===1&&!inToday.includes(c));
+ const doneT=Object.values(cards).filter(c=>c.done&&c.doneAt>=t0).length;
+ const sec=(title,arr,empty)=>`<section class="tsec"><h2>${title} <small>${arr.length}</small></h2><div class="stack">${arr.length?arr.map(c=>cardHTML(c,null,where(c))).join(''):`<p class="muted">${empty}</p>`}</div></section>`;
+ const qb=ls.get('qBoard');const qsel=boards[qb]?qb:lastBoard();
+ V.innerHTML=`<section class="band"><div class="wrap"><div class="ptop" style="margin-bottom:14px"><h1>${esc(DAYS[now.getDay()])} ${now.getDate()} ${esc(MONTHS[now.getMonth()])}</h1></div>
+<div class="figs f3"><div class="fig"><b class="${over.length?'warn':''}">${over.length}</b><span>overdue</span></div><div class="fig"><b>${tod.length+inToday.length}</b><span>for today</span></div><div class="fig"><b>${doneT}</b><span>done today</span></div></div>
+<form class="qadd" id="todayAdd"><input id="tqTitle" placeholder="Add a task for today" aria-label="New task for today"><select id="tqBoard" aria-label="Board">${boardOptions(qsel)}</select><button class="primary">Add for today</button></form></div></section>
+<section class="sec"><div class="wrap tgrid">${sec('Overdue',over,'Nothing overdue. Nice.')}${sec('Due today',tod,'Nothing due today.')}${sec('In your Today lists',inToday,'Add tasks to a list called “Today” and they show here.')}${sec('Due tomorrow',tom,'Nothing due tomorrow.')}</div></section><div class="foot wrap">Shows open tasks from every board.</div>`;
+}
+
+/* ---------- calendar ---------- */
+function renderCal(){
+ const L=labelsById(),first=calMonth,start=wk0(first),today=ymd(new Date());
+ const oc=openCards().filter(c=>c.due&&(calBoard==='all'||c.board===calBoard));
+ const byDay={};oc.forEach(c=>(byDay[c.due]=byDay[c.due]||[]).push(c));
+ let cells='';
+ for(let i=0;i<42;i++){
+  const d=addD(start,i),k=ymd(d),arr=byDay[k]||[];
+  if(i===35&&d.getMonth()!==first.getMonth())break;
+  const chip=c=>{const l=c.labels.map(id=>L[id]).find(Boolean);return `<button class="cc${daysTo(c.due)<0?' over':''}" data-id="${esc(c.id)}" style="--c:${l?col(l.color):'#5b6b80'}" title="${esc(c.title)}">${esc(c.title)}</button>`};
+  cells+=`<div class="cd${d.getMonth()!==first.getMonth()?' out':''}${k===today?' now':''}${k===calSel?' sel':''}" data-d="${k}" role="button" tabindex="0" aria-label="${esc(fmtD(d))}, ${plural(arr.length,'task')}"><span class="dn">${d.getDate()}</span>${arr.slice(0,3).map(chip).join('')}${arr.length>3?`<div class="more">+${arr.length-3} more</div>`:''}${arr.length?`<div class="dots">${arr.length}</div>`:''}</div>`;
+ }
+ const selArr=byDay[calSel]||[],sd=pd(calSel);
+ const seg=`<div class="seg" role="group">${[['all','All boards'],...boardArr().map(b=>[b.id,b.name])].map(([v,l])=>`<button data-g="calBoard" data-v="${esc(v)}" aria-pressed="${v===calBoard}">${esc(l)}</button>`).join('')}</div>`;
+ V.innerHTML=`<section class="sec"><div class="wrap"><div class="shead"><div class="calnav"><button class="sec2" data-a="calPrev" aria-label="Previous month">‹</button><h2>${esc(MONTHS[first.getMonth()])} ${first.getFullYear()}</h2><button class="sec2" data-a="calNext" aria-label="Next month">›</button><button class="sec2" data-a="calToday">Today</button></div>${seg}</div>
+<div class="calwrap"><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="wdh">${w}</div>`).join('')}${cells}</div></div>
+<p class="muted" style="font-size:14px">Drag a task to another day to reschedule it. Click a day to see its tasks and add one.</p></div></section>
+<section class="sec"><div class="wrap"><h2 style="margin-bottom:12px">${esc(fmtD(sd))} <small class="muted" style="font:500 15px Inter">${plural(selArr.length,'task')}</small></h2>
+<div class="tgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 16px">${selArr.map(c=>cardHTML(c,null,where(c))).join('')||'<p class="muted">Nothing due this day.</p>'}</div>
+<form class="qadd" id="calAdd"><input id="cqTitle" placeholder="Add a task due ${esc(fmtD(sd))}" aria-label="New task for this day"><select id="cqBoard" aria-label="Board">${boardOptions(boards[ls.get('qBoard')]?ls.get('qBoard'):lastBoard())}</select><button class="primary">Add</button></form></div></section><div class="foot"></div>`;
+}
+function quickAdd(title,b,due,todayList){
+ if(!ok.c||!boards[b]){toast('Still loading your boards.');return}
+ const l=todayList?todayListFor(b):boardLists(b)[0];
+ if(!l){toast('That board has no lists yet.');return}
+ ls.set('qBoard',b);
+ const c={id:uid(),board:b,title,desc:'',due,labels:[],check:[],lists:[l.id],pos:{[l.id]:maxPos(l.id)+1},done:false,doneAt:null,created:Date.now(),repeat:'',log:[]};
+ addLog(c,'Created in '+l.name);putCard(c);render();toast('Added to '+boardName(b)+' › '+l.name);
+}
+
 /* ---------- card + list actions ---------- */
 function addCard(lid,title){
  if(!ok.c){toast('Still loading your tasks. Try again in a moment.');return}
- const c={id:uid(),board:view,title,desc:'',due:'',labels:[],check:[],lists:[lid],pos:{[lid]:maxPos(lid)+1},done:false,doneAt:null,created:Date.now()};
- putCard(c);
+ const c={id:uid(),board:view,title,desc:'',due:'',labels:[],check:[],lists:[lid],pos:{[lid]:maxPos(lid)+1},done:false,doneAt:null,created:Date.now(),repeat:'',log:[]};
+ addLog(c,'Created in '+listName(lid));putCard(c);
+}
+function nextDue(due,rep){
+ const today=day0(new Date());let d=due?pd(due):today;
+ const step=x=>{
+  if(rep==='daily')return addD(x,1);
+  if(rep==='weekdays'){let y=addD(x,1);while(y.getDay()===0||y.getDay()===6)y=addD(y,1);return y}
+  if(rep==='weekly')return addD(x,7);
+  if(rep==='fortnightly')return addD(x,14);
+  if(rep==='monthly'||rep==='yearly'){const dd=(due?pd(due):today).getDate(),y=new Date(x.getFullYear()+(rep==='yearly'?1:0),x.getMonth()+(rep==='monthly'?1:0),1);y.setDate(Math.min(dd,new Date(y.getFullYear(),y.getMonth()+1,0).getDate()));return y}
+  return addD(x,1);
+ };
+ d=step(d);let g=0;while(d<today&&g++<1000)d=step(d);
+ return ymd(d);
 }
 function completeCard(id){
- const prev=clone(cards[id]),c=clone(prev);c.done=true;c.doneAt=Date.now();putCard(c);
+ const prev=clone(cards[id]),c=clone(prev);c.done=true;c.doneAt=Date.now();addLog(c,'Completed');putCard(c);
+ let nx=null;
+ if(prev.repeat){
+  nx=clone(prev);nx.id=uid();nx.due=nextDue(prev.due,prev.repeat);nx.check=nx.check.map(i=>({...i,id:uid(),done:false}));
+  nx.log=prev.log.filter(x=>x.kind==='note');addLog(nx,'Repeating task: next one created');nx.created=Date.now();nx.done=false;nx.doneAt=null;
+  nx.lists=nx.lists.filter(l=>lists[l]);putCard(nx);
+ }
  if(openId===id)closePanel(true);
- render();toast('Completed “'+c.title+'”',{label:'Undo',fn:()=>{putCard(prev);render()}});
+ render();
+ toast(nx?'Completed “'+c.title+'”. Next one due '+fmtD(pd(nx.due))+'.':'Completed “'+c.title+'”',{label:'Undo',fn:()=>{putCard(prev);if(nx)delCard(nx.id);render()}});
 }
 function deleteCard(id){
- const prev=clone(cards[id]);delete cards[id];save('cards/'+id,null,'del');
+ const prev=clone(cards[id]);delCard(id);
  if(openId===id)closePanel(true);
  render();toast('Deleted “'+prev.title+'”',{label:'Undo',fn:()=>{putCard(prev);render()}});
 }
 function restoreCard(id){
- const c=clone(cards[id]);c.done=false;c.doneAt=null;c.lists=c.lists.filter(l=>lists[l]&&lists[l].board===c.board);
+ const c=clone(cards[id]);
+ if(!boards[c.board]){const b=boardArr()[0];if(!b){toast('Add a board first.');return}c.board=b.id}
+ c.done=false;c.doneAt=null;c.lists=c.lists.filter(l=>lists[l]&&lists[l].board===c.board);
  if(!c.lists.length){const f=boardLists(c.board)[0];if(!f){toast('Add a list to the '+boardName(c.board)+' board first.');return}c.lists=[f.id];c.pos={[f.id]:maxPos(f.id)+1}}
- putCard(c);render();toast('Moved “'+c.title+'” back to the '+boardName(c.board)+' board');
+ addLog(c,'Reopened');putCard(c);render();toast('Moved “'+c.title+'” back to the '+boardName(c.board)+' board');
 }
 function addList(name){
  if(!ok.l)return;
@@ -398,12 +561,12 @@ function moveList(id,dir){
  lsx.forEach((l,k)=>{if(l.order!==k+1){const n=clone(l);n.order=k+1;putList(n)}});render();
 }
 async function deleteList(id){
- const l=lists[id],inL=Object.values(cards).filter(c=>c.lists.includes(id)),only=inL.filter(c=>c.lists.length===1);
- const yes=await ask('Delete the “'+l.name+'” list?',only.length?plural(only.length,'task')+' that only sit in this list will be deleted too. Tasks that are also in other lists stay there. Completed tasks keep their history.':'Tasks that are also in other lists stay there.','Delete list');
+ const l=lists[id],inL=Object.values(cards).filter(c=>c.lists.includes(id)),only=inL.filter(c=>!c.done&&c.lists.length===1);
+ const yes=await ask('Delete the “'+l.name+'” list?',only.length?plural(only.length,'open task')+' that only sit in this list will be deleted too. Tasks that are also in other lists stay there. Completed tasks keep their history.':'Tasks that are also in other lists stay there.','Delete list');
  if(!yes)return;
  inL.forEach(c0=>{const c=clone(c0);
   if(c.done||c.lists.length>1){c.lists=c.lists.filter(x=>x!==id);delete c.pos[id];putCard(c)}
-  else{delete cards[c.id];save('cards/'+c.id,null,'del')}});
+  else delCard(c.id)});
  delete lists[id];save('lists/'+id,null,'del');render();
 }
 function listMenu(btn){
@@ -411,6 +574,33 @@ function listMenu(btn){
  pop(btn,[{label:'Add a card',fn:()=>{composing=id;render()}},{label:'Move list left',fn:()=>moveList(id,-1)},{label:'Move list right',fn:()=>moveList(id,1)},{label:'Delete list…',danger:1,fn:()=>deleteList(id)}]);
 }
 function clearFilters(){q='';fType='';fDue='';$('#q').value='';$('#fType').value='';$('#fDue').value='';render()}
+
+/* ---------- boards ---------- */
+function addBoard(){
+ const bs=boardArr(),b={id:uid(),name:'New board',order:(bs.length?Math.max(...bs.map(x=>x.order||0)):0)+1};
+ putBoard(b);['To do','Doing'].forEach((n,i)=>putList({id:uid(),board:b.id,name:n,order:i+1}));
+ render();const inp=$(`.brow[data-id="${CSS.escape(b.id)}"] input`);if(inp){inp.focus();inp.select()}
+}
+function moveBoard(id,dir){
+ const bs=boardArr(),i=bs.findIndex(b=>b.id===id),j=i+dir;if(j<0||j>=bs.length)return;
+ [bs[i],bs[j]]=[bs[j],bs[i]];bs.forEach((b,k)=>{if(b.order!==k+1){const n=clone(b);n.order=k+1;putBoard(n)}});render();
+}
+async function deleteBoard(id){
+ const b=boards[id];if(!b)return;if(boardArr().length<2){toast('You need at least one board.');return}
+ const open=openCards(id).length;
+ if(!await ask('Delete the “'+b.name+'” board?','Its lists and '+plural(open,'open task')+' will be deleted. Completed tasks stay in your Completed history.','Delete board'))return;
+ Object.values(cards).filter(c=>c.board===id).forEach(c0=>{if(c0.done){const c=clone(c0);c.bname=b.name;putCard(c)}else delCard(c0.id)});
+ boardLists(id).forEach(l=>{delete lists[l.id];save('lists/'+l.id,null,'del')});
+ delete boards[id];save('boards/'+id,null,'del');render();
+}
+function ensureBoards(){
+ if(boardsChecked)return;boardsChecked=true;
+ if(Object.keys(boards).length)return;
+ const ids=new Set([...Object.values(lists).map(l=>l.board),...Object.values(cards).map(c=>c.board)].filter(Boolean));
+ if(!ids.size)return;
+ const known={phd:'PhD',personal:'Personal'};let o=0;
+ [...ids].sort((a,b)=>(a==='phd'?-1:b==='phd'?1:0)).forEach(id=>putBoard({id,name:known[id]||'Board',order:++o}));
+}
 
 /* ---------- detail panel ---------- */
 let debT=null,debFn=null;
@@ -421,53 +611,63 @@ function closePanel(skip){flush();const id=openId;openId=null;$('#panel').hidden
 function selOf(el){
  if(!el||!$('#panel').contains(el))return null;
  if(el.id)return '#'+el.id;
- for(const a of ['l','t','ci','rm','ck'])if(el.dataset[a]!=null)return `[data-${a}="${CSS.escape(el.dataset[a])}"]`;
+ for(const a of ['l','t','ci','rm','ck','rmn'])if(el.dataset[a]!=null)return `[data-${a}="${CSS.escape(el.dataset[a])}"]`;
  return null;
 }
 function renderPanel(){
  const c=cards[openId];if(!c){closePanel(true);return}
  const sel=selOf(document.activeElement),L=sett().labels,bl=boardLists(c.board),di=dueInfo(c.due),ch=c.check,cd=ch.filter(i=>i.done).length;
- $('#panel').innerHTML=`<div class="phead"><select id="p-board" aria-label="Board">${BOARDS.map(b=>`<option value="${b.id}" ${b.id===c.board?'selected':''}>${esc(b.name)} board</option>`).join('')}</select><button class="icon" id="p-close" aria-label="Close details">${I.x}</button></div>
+ const feed=[...c.log].reverse();
+ $('#panel').innerHTML=`<div class="phead"><select id="p-board" aria-label="Board">${boardArr().map(b=>`<option value="${esc(b.id)}" ${b.id===c.board?'selected':''}>${esc(b.name)} board</option>`).join('')}${boards[c.board]?'':'<option selected>'+esc(cardBoard(c))+'</option>'}</select><button class="icon" id="p-close" aria-label="Close details">${I.x}</button></div>
 <textarea id="p-title" rows="2" aria-label="Task title">${esc(c.title)}</textarea>
-${c.done?`<p class="muted">Completed ${esc(fmtD(new Date(c.doneAt)))}.</p>`:''}
+${c.done?`<p class="muted">Completed ${esc(fmtDT(c.doneAt))}.</p>`:''}
 <h3>Lists</h3><p class="hint">Tap a list to add or remove this task. It can sit in several lists at once.</p>
 <div class="chips">${bl.map(l=>`<button class="chip ${c.lists.includes(l.id)?'on':''}" data-l="${esc(l.id)}" aria-pressed="${c.lists.includes(l.id)}">${esc(l.name)}</button>`).join('')||'<span class="muted">This board has no lists yet.</span>'}</div>
-<h3>Type <a href="#reminders" id="p-types" class="muted" style="font-weight:500">Edit types</a></h3>
+<h3>Type <a href="#settings" id="p-types" class="muted" style="font-weight:500">Edit types</a></h3>
 <div class="chips">${L.map(t=>`<button class="chip lab ${c.labels.includes(t.id)?'on':''}" data-t="${esc(t.id)}" aria-pressed="${c.labels.includes(t.id)}" style="--c:${col(t.color)}">${esc(t.name)}</button>`).join('')}</div>
 <h3>Due date</h3>
 <div class="row"><input type="date" id="p-due" value="${esc(c.due||'')}" aria-label="Due date">${c.due?`<button class="sec2" id="p-nodue">Remove date</button>`:''}${di?`<span class="due ${di.cls}" style="padding:2px 8px;border-radius:6px">${esc(di.t)}</span>`:''}</div>
+<h3>Repeat</h3>
+<select id="p-repeat" aria-label="Repeat">${REPEATS.map(([v,l])=>`<option value="${v}"${c.repeat===v?' selected':''}>${l}</option>`).join('')}</select>
+${c.repeat?'<p class="hint" style="margin-top:6px">When you complete it, the next one is created with the next due date.</p>':''}
 <h3>Description</h3>
-<textarea id="p-desc" rows="5" placeholder="Add more detail, links or notes" aria-label="Description">${esc(c.desc)}</textarea>
+<textarea id="p-desc" rows="4" placeholder="Add more detail, links or notes" aria-label="Description">${esc(c.desc)}</textarea>
 <h3>Checklist <span>${ch.length?cd+' of '+ch.length:''}</span></h3>
 ${ch.length?`<div class="prog"><i style="width:${Math.round(cd/ch.length*100)}%"></i></div>`:''}
 <ul id="p-check">${ch.map(i=>`<li class="${i.done?'dn':''}"><input type="checkbox" data-ck="${esc(i.id)}" ${i.done?'checked':''} aria-label="Done"><input class="ci" data-ci="${esc(i.id)}" value="${esc(i.text)}" aria-label="Checklist item"><button class="icon" data-rm="${esc(i.id)}" aria-label="Remove item">${I.x}</button></li>`).join('')}</ul>
 <form id="p-addcheck"><input id="p-newcheck" placeholder="Add an item" aria-label="New checklist item"><button class="sec2">Add</button></form>
+<h3>Notes and activity</h3>
+<form id="p-addnote"><textarea id="p-note" rows="2" placeholder="Add a note, e.g. emailed supervisor about draft" aria-label="New note"></textarea><div class="row"><button class="sec2">Add note</button></div></form>
+<ul class="feed">${feed.map(x=>`<li class="${x.kind==='note'?'note':'sys'}"><div>${esc(x.text)}<time>${esc(fmtDT(x.at))}</time></div>${x.kind==='note'?`<button class="icon" data-rmn="${esc(x.id)}" aria-label="Delete note">${I.x}</button>`:''}</li>`).join('')}</ul>
 <div class="pfoot">${c.done?`<button class="primary" id="p-restore">Move back to board</button>`:`<button class="primary" id="p-done">Mark complete</button>`}<button class="danger" id="p-del">Delete task</button></div>`;
  if(sel){const e=$(sel,$('#panel'));e&&e.focus()}
 }
-function editCard(fn,re=true){const c=clone(cards[openId]);fn(c);putCard(c);if(re)renderPanel();soft()}
+function editCard(fn,re=true){const c=clone(cards[openId]);if(fn(c)===false)return;putCard(c);if(re)renderPanel();soft()}
 const P=$('#panel');
 P.addEventListener('click',e=>{
  const t=e.target;let x;
  if(t.closest('#p-close'))return closePanel();
  if(t.closest('#p-types')){closePanel(true);return}
  if(x=t.closest('[data-l]')){const id=x.dataset.l;editCard(c=>{
-   if(c.lists.includes(id)){if(c.lists.length===1){toast('A task needs at least one list.');return}c.lists=c.lists.filter(v=>v!==id);delete c.pos[id]}
-   else{c.lists.push(id);c.pos[id]=maxPos(id)+1}});return}
+   if(c.lists.includes(id)){if(c.lists.length===1){toast('A task needs at least one list.');return false}c.lists=c.lists.filter(v=>v!==id);delete c.pos[id];addLog(c,'Removed from '+listName(id))}
+   else{c.lists.push(id);c.pos[id]=maxPos(id)+1;addLog(c,'Added to '+listName(id))}});return}
  if(x=t.closest('[data-t]')){const id=x.dataset.t;editCard(c=>{c.labels=c.labels.includes(id)?c.labels.filter(v=>v!==id):[...c.labels,id]});return}
- if(t.closest('#p-nodue')){editCard(c=>{c.due=''});return}
+ if(t.closest('#p-nodue')){editCard(c=>{c.due='';addLog(c,'Due date removed')});return}
  if(x=t.closest('[data-rm]')){const id=x.dataset.rm;editCard(c=>{c.check=c.check.filter(i=>i.id!==id)});return}
+ if(x=t.closest('[data-rmn]')){const id=x.dataset.rmn;editCard(c=>{c.log=c.log.filter(i=>i.id!==id)});return}
  if(t.closest('#p-done'))return completeCard(openId);
  if(t.closest('#p-restore')){const id=openId;closePanel(true);restoreCard(id);return}
  if(t.closest('#p-del'))return deleteCard(openId);
 });
 P.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='p-due'){editCard(c=>{c.due=t.value||''});return}
+ if(t.id==='p-due'){editCard(c=>{c.due=t.value||'';addLog(c,c.due?'Due date set to '+fmtD(pd(c.due)):'Due date removed')});return}
+ if(t.id==='p-repeat'){editCard(c=>{c.repeat=t.value;addLog(c,c.repeat?'Set to repeat: '+(REPEATS.find(r=>r[0]===c.repeat)||['',''])[1].toLowerCase():'Stopped repeating')});return}
  if(t.dataset.ck!=null){const id=t.dataset.ck;editCard(c=>{const i=c.check.find(v=>v.id===id);if(i)i.done=t.checked});return}
  if(t.id==='p-board'){const nb=t.value,nl=boardLists(nb)[0];
+  if(!boards[nb])return;
   if(!nl){toast('The '+boardName(nb)+' board has no lists yet.');renderPanel();return}
-  editCard(c=>{c.board=nb;c.lists=[nl.id];c.pos={[nl.id]:maxPos(nl.id)+1}});toast('Moved to '+boardName(nb)+' › '+nl.name);return}
+  editCard(c=>{c.board=nb;c.lists=[nl.id];c.pos={[nl.id]:maxPos(nl.id)+1};addLog(c,'Moved to '+boardName(nb)+' › '+nl.name)});toast('Moved to '+boardName(nb)+' › '+nl.name);return}
 });
 P.addEventListener('input',e=>{
  const t=e.target,v=t.value,id=openId;
@@ -476,19 +676,25 @@ P.addEventListener('input',e=>{
  else if(t.dataset.ci!=null){const iid=t.dataset.ci;deb(()=>{if(cards[id]){const c=clone(cards[id]);const i=c.check.find(x=>x.id===iid);if(i){i.text=v;putCard(c);soft()}}})}
 });
 P.addEventListener('keydown',e=>{if(e.target.id==='p-title'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-P.addEventListener('submit',e=>{e.preventDefault();const inp=$('#p-newcheck'),v=inp.value.trim();if(!v)return;editCard(c=>{c.check.push({id:uid(),text:v,done:false})});$('#p-newcheck').focus()});
+P.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.id==='p-addcheck'){const v=$('#p-newcheck').value.trim();if(!v)return;editCard(c=>{c.check.push({id:uid(),text:v,done:false})});$('#p-newcheck').focus()}
+ else if(f.id==='p-addnote'){const v=$('#p-note').value.trim();if(!v)return;editCard(c=>addLog(c,v,'note'))}
+});
 $('#scrim').addEventListener('click',()=>closePanel());
 
-/* ---------- board events ---------- */
+/* ---------- view events ---------- */
 const V=$('#view');
 V.addEventListener('click',e=>{
  if(justDragged)return;
  const t=e.target;let x;
  if(x=t.closest('[data-a]'))return A[x.dataset.a]&&A[x.dataset.a](x);
- if(x=t.closest('[data-g]')){({cBoard:v=>cBoard=v,cPeriod:v=>cPeriod=v,cTrend:v=>cTrend=v})[x.dataset.g](x.dataset.v);render();return}
+ if(x=t.closest('[data-g]')){({cBoard:v=>cBoard=v,cPeriod:v=>cPeriod=v,cTrend:v=>cTrend=v,calBoard:v=>calBoard=v})[x.dataset.g](x.dataset.v);render();return}
  if(x=t.closest('[data-day]')){const r=x.closest('.rem').dataset.id,d=+x.dataset.day;setSettings(s=>{const m=s.reminders.find(v=>v.id===r);if(m)m.days=m.days.includes(d)?m.days.filter(v=>v!==d):[...m.days,d]});return}
  if(x=t.closest('.tick'))return completeCard(x.closest('.card').dataset.id);
  if(x=t.closest('.card'))return openCard(x.dataset.id);
+ if(x=t.closest('.cc'))return openCard(x.dataset.id);
+ if(x=t.closest('.cd')){calSel=x.dataset.d;render();$('#cqTitle')?.scrollIntoView({block:'nearest'});return}
  if(x=t.closest('.addc')){composing=x.dataset.list;addingList=false;render();return}
  if(t.closest('.cancelc')){composing=null;render();return}
  if(t.closest('#addListB')){addingList=true;composing=null;render();return}
@@ -500,27 +706,38 @@ V.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
  if(f.classList.contains('composer')){const ta=f.querySelector('textarea'),v=ta.value.trim();if(v){addCard(f.dataset.list,v);ta.value=''}render()}
  else if(f.id==='addListF'){const v=f.querySelector('input').value.trim();if(v)addList(v);addingList=false;render()}
+ else if(f.id==='todayAdd'){const v=$('#tqTitle').value.trim();if(v)quickAdd(v,$('#tqBoard').value,ymd(new Date()),true);$('#tqTitle')?.focus()}
+ else if(f.id==='calAdd'){const v=$('#cqTitle').value.trim();if(v)quickAdd(v,$('#cqBoard').value,calSel,false);$('#cqTitle')?.focus()}
+ else if(f.id==='authF')doAuth();
+ else if(f.id==='recF')doRecover();
 });
 V.addEventListener('keydown',e=>{
  const t=e.target;
  if(t.matches('.composer textarea')){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();t.form.requestSubmit()}else if(e.key==='Escape'){composing=null;render()}}
  else if(t.matches('#addListF input')&&e.key==='Escape'){addingList=false;render()}
- else if(t.matches('.lname')&&(e.key==='Enter'||e.key==='Escape'))t.blur();
+ else if(t.matches('.lname,.brow input')&&(e.key==='Enter'||e.key==='Escape'))t.blur();
  else if(t.matches('.card')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(t.dataset.id)}
+ else if(t.matches('.cd')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();calSel=t.dataset.d;render()}
 });
 V.addEventListener('change',e=>{
  const t=e.target;
  if(t.matches('.lname')){const l=lists[t.dataset.id];const v=t.value.trim();if(l&&v&&v!==l.name){const n=clone(l);n.name=v;putList(n)}return}
+ if(t.matches('.brow input')){const b=boards[t.closest('.brow').dataset.id],v=t.value.trim();if(b&&v&&v!==b.name){const n=clone(b);n.name=v;putBoard(n);tabsKey='';renderTabs()}return}
  if(t.dataset.f){const r=t.closest('.rem').dataset.id,f=t.dataset.f,v=t.type==='checkbox'?t.checked:t.value;setSettings(s=>{const m=s.reminders.find(x=>x.id===r);if(m)m[f]=v},false);return}
+ if(t.dataset.ef){const f=t.dataset.ef;let v=t.type==='checkbox'?t.checked:t.value;if(f==='day')v=+v;if(f==='to')v=v.trim();setSettings(s=>{s.email={...emailCfg(),...(s.email||{})};s.email[f]=v},false);return}
  if(t.dataset.tf){const id=t.closest('.ty').dataset.id,f=t.dataset.tf,v=t.value.trim();if(!v)return;setSettings(s=>{const m=s.labels.find(x=>x.id===id);if(m)m[f]=v},false);fillType();return}
 });
 V.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!focusField())render()},120));
 
-/* ---------- drag and drop (mouse + touch long-press) ---------- */
+/* ---------- drag and drop (board cards + calendar chips; mouse and touch long-press) ---------- */
 V.addEventListener('pointerdown',e=>{
- const card=e.target.closest('.card');
- if(!card||e.target.closest('.tick')||e.button>0||!isBoard())return;
- const st={id:card.dataset.id,from:card.closest('.cards').dataset.list,el:card,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse',lx:e.clientX,ly:e.clientY};
+ if(e.button>0)return;
+ const card=e.target.closest('.card'),chip=e.target.closest('.cc');
+ let st=null;
+ if(card&&isBoard()&&!e.target.closest('.tick'))st={type:'card',id:card.dataset.id,from:card.closest('.cards').dataset.list,el:card};
+ else if(chip&&view==='calendar')st={type:'chip',id:chip.dataset.id,el:chip};
+ if(!st)return;
+ Object.assign(st,{x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,touch:e.pointerType!=='mouse'});
  pend=st;
  if(st.touch)st.timer=setTimeout(()=>{if(pend===st)startDrag(st)},380);
 });
@@ -528,7 +745,7 @@ document.addEventListener('pointermove',e=>{
  if(pend&&!drag){
   const d=Math.hypot(e.clientX-pend.x,e.clientY-pend.y);
   if(pend.touch){if(d>10){clearTimeout(pend.timer);pend=null}}
-  else if(d>6)startDrag(pend);
+  else if(d>6){pend.lx=e.clientX;pend.ly=e.clientY;startDrag(pend)}
  }
  if(drag){drag.lx=e.clientX;drag.ly=e.clientY;drag.copy=link||e.ctrlKey||e.metaKey||e.altKey;moveDrag()}
 });
@@ -539,42 +756,56 @@ document.addEventListener('contextmenu',e=>{if(drag||(pend&&pend.touch))e.preven
 function startDrag(st){
  pend=null;drag=st;const r=st.el.getBoundingClientRect();
  st.ox=st.lx-r.left;st.oy=st.ly-r.top;
- const g=st.el.cloneNode(true);g.classList.add('ghostcard');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);st.g=g;
- const ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';st.el.after(ph);st.ph=ph;st.el.hidden=true;st.to=st.from;
+ const g=st.el.cloneNode(true);g.classList.add(st.type==='card'?'ghostcard':'ghostchip');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);st.g=g;
+ if(st.type==='card'){const ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';st.el.after(ph);st.ph=ph;st.el.hidden=true;st.to=st.from}
+ else st.el.style.opacity='.35';
  document.body.classList.add('dragging');navigator.vibrate&&navigator.vibrate(15);
  st.copy=link;moveDrag();requestAnimationFrame(autoScroll);
 }
 function moveDrag(){
- const d=drag;d.g.style.left=(d.lx-d.ox)+'px';d.g.style.top=(d.ly-d.oy)+'px';d.g.classList.toggle('copy',!!d.copy);
- const under=document.elementFromPoint(d.lx,d.ly),lst=under&&under.closest('.list');
- if(!lst)return;
+ const d=drag;d.g.style.left=(d.lx-d.ox)+'px';d.g.style.top=(d.ly-d.oy)+'px';
+ const under=document.elementFromPoint(d.lx,d.ly);
+ if(d.type==='chip'){const cell=under&&under.closest('.cd');$$('.cd.drop').forEach(x=>{if(x!==cell)x.classList.remove('drop')});if(cell)cell.classList.add('drop');d.to=cell?cell.dataset.d:null;return}
+ d.g.classList.toggle('copy',!!d.copy);
+ const lst=under&&under.closest('.list');if(!lst)return;
  const ce=lst.querySelector('.cards'),kids=[...ce.querySelectorAll('.card')].filter(k=>!k.hidden);
  const before=kids.find(k=>{const r=k.getBoundingClientRect();return d.ly<r.top+r.height/2});
  if(before){if(d.ph.nextElementSibling!==before)ce.insertBefore(d.ph,before)}else if(ce.lastElementChild!==d.ph)ce.appendChild(d.ph);
  d.to=ce.dataset.list;
 }
 function autoScroll(){
- if(!drag)return;const b=$('#board');
- if(b){if(drag.lx<50)b.scrollLeft-=12;else if(drag.lx>innerWidth-50)b.scrollLeft+=12;
-  const under=document.elementFromPoint(drag.lx,drag.ly),ce=under&&under.closest('.list')&&under.closest('.list').querySelector('.cards');
-  if(ce){const r=ce.getBoundingClientRect();if(drag.ly<r.top+36)ce.scrollTop-=10;else if(drag.ly>r.bottom-36)ce.scrollTop+=10}
-  moveDrag();}
+ if(!drag)return;
+ if(drag.type==='card'){const b=$('#board');
+  if(b){if(drag.lx<50)b.scrollLeft-=12;else if(drag.lx>innerWidth-50)b.scrollLeft+=12;
+   const under=document.elementFromPoint(drag.lx,drag.ly),ce=under&&under.closest('.list')&&under.closest('.list').querySelector('.cards');
+   if(ce){const r=ce.getBoundingClientRect();if(drag.ly<r.top+36)ce.scrollTop-=10;else if(drag.ly>r.bottom-36)ce.scrollTop+=10}
+   moveDrag()}}
+ else{if(drag.ly<60)scrollBy(0,-12);else if(drag.ly>innerHeight-60)scrollBy(0,12)}
  requestAnimationFrame(autoScroll);
 }
 function drop(e){
- const d=drag,to=d.to,copy=link||e.ctrlKey||e.metaKey||e.altKey;
+ const d=drag;
+ if(d.type==='chip'){
+  const to=d.to;endDrag();
+  if(to&&cards[d.id]&&cards[d.id].due!==to){const c=clone(cards[d.id]);c.due=to;addLog(c,'Rescheduled to '+fmtD(pd(to)));putCard(c);calSel=to;render();toast('Moved “'+c.title+'” to '+fmtD(pd(to)))}
+  return;
+ }
+ const to=d.to,copy=link||e.ctrlKey||e.metaKey||e.altKey;
  const sib=(el,dir)=>{let s=el;while((s=s[dir])){if(s.classList.contains('card')&&!s.hidden&&s.dataset.id!==d.id)return s}return null};
  const pv=sib(d.ph,'previousElementSibling'),nx=sib(d.ph,'nextElementSibling');
  const a=pv&&cards[pv.dataset.id]?pos(cards[pv.dataset.id],to):null,b=nx&&cards[nx.dataset.id]?pos(cards[nx.dataset.id],to):null;
  const np=a!=null&&b!=null?(a+b)/2:a!=null?a+1:b!=null?b-1:1;
  const c=clone(cards[d.id]);let msg='';
- if(copy&&to!==d.from){if(!c.lists.includes(to)){c.lists.push(to);msg='Added to '+(lists[to]?lists[to].name:'list')+' too'}}
- else if(to!==d.from){c.lists=c.lists.filter(x=>x!==d.from);delete c.pos[d.from];if(!c.lists.includes(to))c.lists.push(to)}
+ if(copy&&to!==d.from){if(!c.lists.includes(to)){c.lists.push(to);addLog(c,'Added to '+listName(to));msg='Added to '+listName(to)+' too'}}
+ else if(to!==d.from){c.lists=c.lists.filter(x=>x!==d.from);delete c.pos[d.from];if(!c.lists.includes(to))c.lists.push(to);addLog(c,'Moved from '+listName(d.from)+' to '+listName(to))}
  c.pos[to]=np;
  endDrag();putCard(c);render();if(msg)toast(msg);
 }
 function endDrag(){
- const d=drag;if(!d)return;drag=null;d.g.remove();d.ph.remove();d.el.hidden=false;document.body.classList.remove('dragging');
+ const d=drag;if(!d)return;drag=null;d.g.remove();
+ if(d.ph){d.ph.remove();d.el.hidden=false}else d.el.style.opacity='';
+ $$('.cd.drop').forEach(x=>x.classList.remove('drop'));
+ document.body.classList.remove('dragging');
  justDragged=true;setTimeout(()=>justDragged=false,60);if(pending)render();
 }
 
@@ -587,19 +818,20 @@ function bucketCounts(all){
  out.forEach(b=>b.n=all.filter(c=>c.doneAt>=+b.s&&c.doneAt<+b.e).length);return out;
 }
 function renderDone(){
+ if(cBoard!=='all'&&!boards[cBoard])cBoard='all';
  const all=Object.values(cards).filter(c=>c.done&&c.doneAt&&(cBoard==='all'||c.board===cBoard));
  const now=new Date(),t0=+day0(now),w0=+wk0(now),m0=+new Date(now.getFullYear(),now.getMonth(),1),lw=+addD(wk0(now),-7);
  const n=s=>all.filter(c=>c.doneAt>=s).length,lastW=all.filter(c=>c.doneAt>=lw&&c.doneAt<w0).length,yest=all.filter(c=>c.doneAt>=+addD(day0(now),-1)&&c.doneAt<t0).length;
- const seg=(g,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-g="${g}" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
+ const seg=(g,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-g="${g}" data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('')}</div>`;
  const bk=bucketCounts(all),mx=Math.max(1,...bk.map(b=>b.n));
  const ps={today:t0,week:w0,month:m0,all:0}[cPeriod],inP=all.filter(c=>c.doneAt>=ps),L=sett().labels,tc={};
  inP.forEach(c=>{const ids=c.labels.filter(id=>L.some(l=>l.id===id));if(!ids.length)tc._=(tc._||0)+1;ids.forEach(id=>tc[id]=(tc[id]||0)+1)});
  const trows=[...L.map(l=>({n:l.name,c:col(l.color),v:tc[l.id]||0})),{n:'No type',c:'#9aa7b6',v:tc._||0}].filter(r=>r.v).sort((a,b)=>b.v-a.v),tm=Math.max(1,...trows.map(r=>r.v));
  const log=[...all].sort((a,b)=>b.doneAt-a.doneAt).slice(0,150),groups=[];
  log.forEach(c=>{const k=ymd(new Date(c.doneAt));let g=groups[groups.length-1];if(!g||g.k!==k)groups.push(g={k,items:[]});g.items.push(c)});
- const Lb=labelsById(),dl=k=>{const d=pd(k),x=daysTo(k);return x===0?'Today':x===-1?'Yesterday':fmtD(d)};
+ const Lb=labelsById(),dl=k=>{const x=daysTo(k);return x===0?'Today':x===-1?'Yesterday':fmtD(pd(k))};
  const diff=n(w0)-lastW;
- V.innerHTML=`<section class="band"><div class="wrap"><div class="ptop"><h1>Completed</h1>${seg('cBoard',cBoard,[['all','All boards'],['phd','PhD'],['personal','Personal']])}</div>
+ V.innerHTML=`<section class="band"><div class="wrap"><div class="ptop"><h1>Completed</h1>${seg('cBoard',cBoard,[['all','All boards'],...boardArr().map(b=>[b.id,b.name])])}</div>
 <div class="figs"><div class="fig"><b>${n(t0)}</b><span>today</span><small>${yest} yesterday</small></div><div class="fig"><b>${n(w0)}</b><span>this week</span><small>${diff>=0?'+':''}${diff} on last week (${lastW})</small></div><div class="fig"><b>${n(m0)}</b><span>this month</span><small>${esc(MN[now.getMonth()])} ${now.getFullYear()}</small></div><div class="fig"><b>${all.length}</b><span>all time</span><small>since you started</small></div></div></div></section>
 <section class="sec"><div class="wrap"><div class="shead"><h2>Tasks completed over time</h2>${seg('cTrend',cTrend,[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']])}</div>
 <div class="bars">${bk.map(b=>`<div class="bar ${b.cur?'cur':''}">${b.n||''}<i style="height:${b.n/mx*85}%"></i></div>`).join('')}</div><div class="xl">${bk.map(b=>`<span>${esc(b.l)}</span>`).join('')}</div></div></section>
@@ -607,7 +839,7 @@ function renderDone(){
 ${trows.length?trows.map(r=>`<div class="trow"><span class="tn">${esc(r.n)}</span><div class="tk"><i style="--c:${r.c};width:${r.v/tm*100}%"></i></div><b>${r.v}</b></div>`).join(''):'<p class="muted">Nothing completed in this period yet.</p>'}
 <p class="muted" style="font-size:14px">A task with two types counts once under each.</p></div>
 <div><div class="shead"><h2>Weekly report</h2><button class="primary" data-a="copyReport">Copy report</button></div><pre id="report"></pre></div></div></section>
-<section class="sec"><div class="wrap"><h2>Log</h2>${groups.length?groups.map(g=>`<div class="day"><h3>${esc(dl(g.k))} · ${g.items.length}</h3>${g.items.map(c=>`<div class="logrow"><span class="lt">${esc(c.title)}</span><span class="tl">${c.labels.map(id=>Lb[id]).filter(Boolean).map(l=>`<span style="--c:${col(l.color)}">${esc(l.name)}</span>`).join('')}</span><span class="pill">${esc(boardName(c.board))}</span><time>${pad(new Date(c.doneAt).getHours())}:${pad(new Date(c.doneAt).getMinutes())}</time><button class="sec2" data-a="restore" data-id="${esc(c.id)}">Move back</button></div>`).join('')}</div>`).join(''):'<p class="muted">Tick a task on a board and it lands here.</p>'}</div></section><div class="foot wrap">Showing the latest 150 completed tasks.</div>`;
+<section class="sec"><div class="wrap"><h2>Log</h2>${groups.length?groups.map(g=>`<div class="day"><h3>${esc(dl(g.k))} · ${g.items.length}</h3>${g.items.map(c=>`<div class="logrow"><span class="lt">${esc(c.title)}</span><span class="tl">${c.labels.map(id=>Lb[id]).filter(Boolean).map(l=>`<span style="--c:${col(l.color)}">${esc(l.name)}</span>`).join('')}</span><span class="pill">${esc(cardBoard(c))}</span><time>${pad(new Date(c.doneAt).getHours())}:${pad(new Date(c.doneAt).getMinutes())}</time><button class="sec2" data-a="restore" data-id="${esc(c.id)}">Move back</button></div>`).join('')}</div>`).join(''):'<p class="muted">Tick a task on a board and it lands here.</p>'}</div></section><div class="foot wrap">Showing the latest 150 completed tasks.</div>`;
  $('#report').textContent=report();
 }
 function report(){
@@ -622,49 +854,85 @@ function report(){
  const bi=per.indexOf(Math.max(...per)),diff=done.length-last;
  const out=['Weekly report, week of '+fmtD(w0),'',
  'Completed: '+plural(done.length,'task')+' ('+(diff>=0?'+':'')+diff+' on last week)',
- BOARDS.map(b=>b.name+' '+done.filter(c=>c.board===b.id).length).join(' · ')];
+ boardArr().map(b=>b.name+' '+done.filter(c=>c.board===b.id).length).join(' · ')];
  if(done.length)out.push('Busiest day: '+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][bi]+' ('+per[bi]+')');
  const te=Object.entries(types).sort((a,b)=>b[1]-a[1]);if(te.length)out.push('By type: '+te.map(([k,v])=>k+' '+v).join(', '));
  out.push('','Done this week:');
- if(done.length)done.forEach(c=>out.push('  • '+DN[new Date(c.doneAt).getDay()]+': '+c.title+' ['+boardName(c.board)+']'));else out.push('  (nothing yet)');
+ if(done.length)done.forEach(c=>out.push('  • '+DN[new Date(c.doneAt).getDay()]+': '+c.title+' ['+cardBoard(c)+']'));else out.push('  (nothing yet)');
  out.push('','Next week ('+fmtD(w1)+' to '+fmtD(addD(w2,-1))+'):');
- if(next.length||nl.length){next.forEach(c=>out.push('  • '+c.title+', due '+fmtD(pd(c.due))+' ['+boardName(c.board)+']'));nl.forEach(c=>out.push('  • '+c.title+' ['+boardName(c.board)+']'))}else out.push('  (nothing scheduled yet)');
+ if(next.length||nl.length){next.forEach(c=>out.push('  • '+c.title+', due '+fmtD(pd(c.due))+' ['+cardBoard(c)+']'));nl.forEach(c=>out.push('  • '+c.title+' ['+cardBoard(c)+']'))}else out.push('  (nothing scheduled yet)');
  if(over.length){out.push('','Still overdue:');over.forEach(c=>out.push('  • '+c.title+', was due '+fmtD(pd(c.due))))}
  return out.join('\n');
 }
 
-/* ---------- reminders + settings page ---------- */
-function renderRem(){
- const s=sett();
- V.innerHTML=`<section class="band"><div class="wrap"><h1>Reminders</h1><p>Reminders pop up on any device where this board is open. Installed as a Windows app, they also arrive as desktop notifications. If a device opens up to 90 minutes late, it still shows that day's reminder once.</p></div></section>
-<section class="sec"><div class="wrap"><h2>Timed reminders</h2>
+/* ---------- settings page ---------- */
+function renderSettings(){
+ const s=sett(),bs=boardArr(),em=emailCfg();
+ V.innerHTML=`<section class="band"><div class="wrap"><h1>Settings</h1><p>Boards, reminders, the weekly email and task types. Everything here saves to your account and applies on every device.</p></div></section>
+<section class="sec"><div class="wrap"><h2>Boards</h2>
+${bs.map((b,i)=>`<div class="brow" data-id="${esc(b.id)}"><input value="${esc(b.name)}" aria-label="Board name"><button class="sec2" data-a="bUp" ${i===0?'disabled':''} aria-label="Move ${esc(b.name)} earlier">↑</button><button class="sec2" data-a="bDown" ${i===bs.length-1?'disabled':''} aria-label="Move ${esc(b.name)} later">↓</button><button class="danger" data-a="bDel">Delete</button></div>`).join('')}
+<p><button class="sec2" data-a="addBoard">${I.plus} Add a board</button></p></div></section>
+<section class="sec"><div class="wrap"><h2>Reminders</h2><p class="muted">With reminders turned on for a device (below), they arrive as notifications even when the board is closed. Without that, they pop up while the board is open.</p>
 ${s.reminders.map(r=>`<div class="rem" data-id="${esc(r.id)}"><input type="checkbox" class="sw" data-f="on" ${r.on?'checked':''} aria-label="Reminder on"><input type="time" data-f="time" value="${esc(r.time)}" aria-label="Time"><input class="rtext" data-f="text" value="${esc(r.text)}" aria-label="Reminder text"${r.kind==='overdue'?' title="Only shows when something is overdue"':''}>
 <div class="rrow"><div class="days">${[1,2,3,4,5,6,0].map(d=>`<button data-day="${d}" aria-pressed="${(r.days||[]).includes(d)}" aria-label="${DN[d]}">${DN[d][0]}</button>`).join('')}</div>
 ${r.kind==='overdue'?'<span class="muted">Lists overdue tasks; skipped when there are none.</span>':`<select data-f="act" aria-label="When it appears">${ACTS.map(([v,l])=>`<option value="${v}" ${r.act===v?'selected':''}>${l}</option>`).join('')}</select>`}
 <button class="sec2" data-a="testRem">Test</button>${r.kind==='overdue'?'':'<button class="danger" data-a="delRem">Delete</button>'}</div></div>`).join('')}
 <p><button class="sec2" data-a="addRem">${I.plus} Add a reminder</button></p></div></section>
-<section class="sec"><div class="wrap"><h2 style="margin-bottom:12px">Desktop app</h2><div class="desk" id="desk"></div></div></section>
+<section class="sec"><div class="wrap"><h2>Weekly email report</h2><p class="muted">What you completed, by board and type, your busiest day, next week’s tasks and anything overdue. Sent by the scheduler, so no device needs to be on.</p>
+<div class="rem"><input type="checkbox" class="sw" data-ef="on" ${em.on?'checked':''} aria-label="Weekly email on"><input type="time" data-ef="time" value="${esc(em.time)}" aria-label="Send time"><input class="rtext" type="email" data-ef="to" value="${esc(em.to)}" aria-label="Send to" placeholder="Email address">
+<div class="rrow"><select data-ef="day" aria-label="Day">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${em.day===d?' selected':''}>Every ${DAYS[d]}</option>`).join('')}</select><button class="sec2" data-a="testEmail">Send a test email now</button></div></div></div></section>
+<section class="sec"><div class="wrap"><h2 style="margin-bottom:12px">This device</h2><div class="desk" id="desk"><p class="muted">Checking…</p></div></div></section>
 <section class="sec"><div class="wrap"><h2>Task types</h2><p class="muted">Types colour your cards and split the Completed page's charts.</p>
 ${s.labels.map(l=>`<div class="ty" data-id="${esc(l.id)}"><input type="color" data-tf="color" value="${esc(col(l.color).length===7?col(l.color):'#8a94a6')}" aria-label="Colour"><input data-tf="name" value="${esc(l.name)}" aria-label="Type name"><button class="danger" data-a="delType">Delete</button></div>`).join('')}
-<p><button class="sec2" data-a="addType">${I.plus} Add a type</button></p></div></section><div class="foot wrap">Settings save to your account and apply on every device.</div>`;
+<p><button class="sec2" data-a="addType">${I.plus} Add a type</button></p></div></section>
+<section class="sec"><div class="wrap"><h2>Account</h2><p class="muted">Signed in as <b id="whoami"></b>.</p><button class="sec2" data-a="signOut">Sign out on this device</button></div></section><div class="foot wrap"></div>`;
+ $('#whoami').textContent=user&&user.email||'';
  renderDesk();
 }
-function renderDesk(){
- const d=$('#desk');if(!d)return;
- if(desk&&desk.notification){
-  const n=deskPerm.notifications;
-  d.innerHTML=n==='granted'?'<p><b>Desktop notifications are on.</b> Reminders appear as Windows notifications, and the tray icon opens the board.</p>':
-   n==='denied'?'<p>Desktop notifications are turned off for this app.</p><button class="primary" data-a="deskManage">Open app permissions</button>':
-   '<p>Turn on notifications so reminders reach you even when this window is in the background.</p><button class="primary" data-a="deskPerm">Turn on desktop notifications</button>';
- }else if(deskInstall==='available'){
-  d.innerHTML='<p>Install this board as a Windows app. It gets its own window and icon, sends reminders as desktop notifications, and can open when your PC starts.</p><button class="primary" data-a="install">Install as app</button>';
- }else if(deskInstall==='installed'){
-  d.innerHTML='<p>The app is installed on this computer. Open it there to get desktop notifications.</p>'+(desk&&desk.install&&desk.install.open?'<button class="primary" data-a="openApp">Open the app</button>':'');
- }else d.innerHTML='<p>To get desktop notifications, open this board in the Claude desktop app and install it as an app from here. On your phone and in a browser, reminders show while the board is open.</p>';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushOn=()=>ls.get('push')==='1';
+async function getSub(){try{const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch{return null}}
+async function renderDesk(){
+ const d=$('#desk');if(!d)return;let h='';
+ const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ const N=window.Notification?Notification.permission:'unsupported';
+ if(isIOS()&&!standalone())h+='<p>On iPhone or iPad, notifications only work once the board is on your Home Screen. In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, open it from there and come back to this page.</p>';
+ else if(N==='denied')h+='<p>Notifications are blocked for this site on this device. Allow them in your browser’s site settings (the icon left of the address), then reload.</p>';
+ else if(canPush){
+  const sub=await getSub();
+  if(sub){ls.set('push','1');h+='<p><b>Reminders are on for this device.</b> They arrive as notifications even when the board is closed.</p><div class="row"><button class="sec2" data-a="pushTest">Send a test notification</button><button class="sec2" data-a="pushOff">Turn off on this device</button></div>'}
+  else{ls.set('push','0');h+='<p>Turn on reminders for this device so they arrive as notifications, even when the board is closed.</p><button class="primary" data-a="pushOnBtn">Turn on reminders for this device</button>'}
+ }else if(N==='granted')h+='<p>Notifications are on for this device while the board is open.</p>';
+ else if(N==='default')h+='<p>Turn on notifications so reminders show while the board is open.</p><button class="primary" data-a="notify">Turn on notifications</button>';
+ else h+='<p>This browser can’t show notifications. Reminders pop up inside the board while it’s open.</p>';
+ h+='<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">';
+ if(standalone())h+='<p><b>Installed as an app</b> on this device.</p>';
+ else if(installEvt)h+='<p>Install the board as an app: its own window and icon.</p><button class="primary" data-a="install">Install as app</button>';
+ else if(isIOS())h+='<p>To install on iPhone or iPad, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>';
+ else h+='<p>To install, use your browser’s menu: in Chrome, <b>⋮ → Cast, save and share → Install page as app</b>; in Edge, <b>… → Apps → Install this site as an app</b>. On Android, <b>⋮ → Add to Home screen</b>.</p>';
+ if($('#desk')===d)d.innerHTML=h;
+}
+async function notify(body){
+ if(!window.Notification||Notification.permission!=='granted')return;
+ const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'tasks-'+Date.now()};
+ try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification('Task board',o);return}}catch{}
+ try{new Notification('Task board',o)}catch{}
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function hashId(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function callFn(action,btn){
+ if(btn){btn.disabled=true}
+ try{
+  const {data,error}=await sb.functions.invoke('quick-function',{body:{action}});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||j.message||m}catch{}toast('That didn’t work: '+m)}
+  else toast((data&&data.message)||'Sent.');
+ }catch(e){toast('That didn’t work: '+e.message)}
+ if(btn)btn.disabled=false;
 }
 function setSettings(fn,re=true){
  if(!ok.s){toast('Still loading your settings. Try again in a moment.');return}
- const s=clone(sett());fn(s);settings=s;save('settings/main',s);fillType();if(re)render();
+ const s=clone(settings||DEF);fn(s);s.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;settings=s;save('settings/main',s);fillType();if(re)render();
 }
 function fillType(){
  const sel=$('#fType'),L=sett().labels;
@@ -680,13 +948,35 @@ const A={
  addType:()=>setSettings(s=>s.labels.push({id:uid(),name:'New type',color:PAL[s.labels.length%PAL.length]})),
  delType:async b=>{const id=b.closest('.ty').dataset.id,l=sett().labels.find(x=>x.id===id);if(!l)return;
   if(await ask('Delete the “'+l.name+'” type?','Tasks keep their other types. Past tasks with only this type count as “No type”.','Delete type'))setSettings(s=>{s.labels=s.labels.filter(x=>x.id!==id)})},
- install:async()=>{let r='failed';try{r=await desk.install.request()}catch{}if(r==='installed')deskInstall='installed';renderDesk()},
- openApp:()=>{desk.install.open().catch(()=>{})},
- deskPerm:async()=>{try{deskPerm=await desk.permissions.request(['notifications','menu-bar'])}catch{}if(deskPerm['menu-bar']==='granted')setTray();renderDesk()},
- deskManage:async()=>{try{await desk.permissions.manage();deskPerm=await desk.permissions.state()}catch{}renderDesk()}
+ addBoard:()=>addBoard(),
+ bUp:b=>moveBoard(b.closest('.brow').dataset.id,-1),
+ bDown:b=>moveBoard(b.closest('.brow').dataset.id,1),
+ bDel:b=>deleteBoard(b.closest('.brow').dataset.id),
+ calPrev:()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);render()},
+ calNext:()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);render()},
+ calToday:()=>{const n=new Date();calMonth=new Date(n.getFullYear(),n.getMonth(),1);calSel=ymd(n);render()},
+ install:async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch{}installEvt=null;renderDesk()},
+ notify:async()=>{try{await Notification.requestPermission()}catch{}renderDesk();if(Notification.permission==='granted')notify('Notifications are on. Reminders will appear like this.')},
+ pushOnBtn:async b=>{
+  b.disabled=true;
+  try{
+   const perm=await Notification.requestPermission();
+   if(perm!=='granted'){renderDesk();return}
+   const reg=await navigator.serviceWorker.ready;
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+   const j=sub.toJSON(),id=await hashId(j.endpoint);
+   save('push/'+id,{endpoint:j.endpoint,keys:j.keys,device:navigator.userAgent.slice(0,140),at:Date.now()});
+   ls.set('push','1');toast('Reminders are on for this device.');
+  }catch(e){toast('Couldn’t turn on reminders: '+e.message)}
+  renderDesk();
+ },
+ pushOff:async()=>{const sub=await getSub();if(sub){const id=await hashId(sub.endpoint);try{await sub.unsubscribe()}catch{}save('push/'+id,null,'del')}ls.set('push','0');toast('Reminders turned off for this device.');renderDesk()},
+ pushTest:b=>callFn('test-push',b),
+ testEmail:b=>callFn('test-email',b),
+ signOut:async()=>{if(!await ask('Sign out on this device?','Your tasks stay saved in your account. Sign back in to see them.','Sign out'))return;await sb.auth.signOut()}
 };
 
-/* ---------- reminder engine ---------- */
+/* ---------- in-page reminder engine (backup for devices without push) ---------- */
 function tickRem(){
  if(!ok.s||!ok.c)return;
  const now=new Date(),dow=now.getDay(),td=ymd(now);
@@ -698,7 +988,7 @@ function tickRem(){
  }
 }
 function fire(r,test){
- const open=Object.values(cards).filter(c=>!c.done);let msg=r.text||'Reminder';
+ const open=openCards();let msg=r.text||'Reminder';
  const cnt=f=>open.filter(c=>c.due&&f(daysTo(c.due))).length;
  if(r.kind==='overdue'){const o=open.filter(c=>c.due&&daysTo(c.due)<0);if(!o.length&&!test)return;
   msg=o.length?plural(o.length,'overdue task')+': '+o.slice(0,3).map(c=>c.title).join(', ')+(o.length>3?'…':''):'No overdue tasks right now.'}
@@ -707,9 +997,12 @@ function fire(r,test){
  else if(r.act==='nextweek'){const w=wk0(new Date()),a=addD(w,7),b=addD(w,14);msg+=' · '+plural(open.filter(c=>c.due&&pd(c.due)>=a&&pd(c.due)<b).length,'task')+' due next week'}
  const act=r.kind==='overdue'?'overdue':r.act;
  toast(msg,{label:act?'Show':'',fn:()=>showDue(act),sticky:true,rem:true});
- if(desk&&desk.notification&&deskPerm.notifications==='granted')desk.notification.show({body:msg.slice(0,300)}).catch(()=>{});
+ if(test||!pushOn())notify(msg.slice(0,300));
 }
-function showDue(a){fDue=a||'';$('#fDue').value=fDue;const b=lastBoard();if(view===b)render();else location.hash=b}
+function showDue(a){
+ if(a==='today'||a==='overdue'){location.hash='today';if(view==='today')render();return}
+ fDue=a||'';$('#fDue').value=fDue;const b=lastBoard();if(view===b)render();else location.hash=b;
+}
 
 /* ---------- overlays ---------- */
 function toast(msg,o={}){
@@ -722,7 +1015,7 @@ function toast(msg,o={}){
 function ask(title,body,okL){return new Promise(res=>{
  const m=$('#modal');m.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><p></p><div class="row"><button class="danger" id="mOk"></button><button class="sec2" id="mNo">Cancel</button></div></div>';
  $('#mT').textContent=title;$('.mbox p').textContent=body;$('#mOk').textContent=okL;m.hidden=false;
- const done=v=>{m.hidden=true;m.innerHTML='';m.onclick=null;res(v)};
+ const done=v=>{m.hidden=true;m.innerHTML='';m.onclick=null;m._esc=null;res(v)};
  $('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};m._esc=()=>done(false);$('#mNo').focus();
 })}
 function outside(e){const p=$('#pop');if(p&&!p.contains(e.target))closePop()}
@@ -735,14 +1028,14 @@ function pop(anchor,items){
  p.querySelector('button').focus();setTimeout(()=>document.addEventListener('pointerdown',outside),0);
 }
 document.addEventListener('keydown',e=>{
- if(drag&&(e.key==='Control'||e.key==='Alt'||e.key==='Meta')){drag.copy=true;moveDrag()}
+ if(drag&&drag.type==='card'&&(e.key==='Control'||e.key==='Alt'||e.key==='Meta')){drag.copy=true;moveDrag()}
  if(e.key!=='Escape')return;
  if(!$('#modal').hidden&&$('#modal')._esc)return $('#modal')._esc();
  if($('#pop'))return closePop();
  if(drag)return endDrag();
  if(openId)closePanel();
 });
-document.addEventListener('keyup',e=>{if(drag&&(e.key==='Control'||e.key==='Alt'||e.key==='Meta')){drag.copy=link;moveDrag()}});
+document.addEventListener('keyup',e=>{if(drag&&drag.type==='card'&&(e.key==='Control'||e.key==='Alt'||e.key==='Meta')){drag.copy=link;moveDrag()}});
 
 /* ---------- header controls ---------- */
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();if(isBoard())render()});
@@ -755,53 +1048,130 @@ $('#mode').addEventListener('click',()=>{mode={auto:'dark',dark:'light',light:'a
 applyMode();
 
 function route(){
- const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'phd';
- if(isBoard())ls.set('lastBoard',view);
+ let h=location.hash.slice(1);
+ if(/access_token|type=|error=/.test(h))return;
+ if(h==='reminders')h='settings';
+ view=h||'today';
  composing=null;addingList=false;closePop();if(openId)closePanel(true);render();
 }
 addEventListener('hashchange',route);
 
-/* ---------- data ---------- */
-async function initDb(){
+/* ---------- data (Supabase) ---------- */
+let chan=null,loading=false,authReady=false,recovering=false,libFail=false;
+const STARTER=[['phd','Inbox'],['phd','Today'],['phd','This week'],['phd','Urgent'],['phd','Paper 1'],['phd','Next week'],['personal','To do'],['personal','This week'],['personal','Waiting on'],['personal','Next week']];
+function applyRow(path,data){
+ const i=path.indexOf('/'),kind=path.slice(0,i),id=path.slice(i+1);
+ if(kind==='lists'){if(data)lists[id]={...data,id};else delete lists[id]}
+ else if(kind==='cards'){if(data)cards[id]=norm({...data,id});else delete cards[id]}
+ else if(kind==='boards'){if(data)boards[id]={...data,id};else delete boards[id]}
+ else if(path==='settings/main')settings=data||null;
+}
+function refreshPanel(){
+ if(!openId)return;if(!cards[openId]){closePanel(true);return}
+ const a=document.activeElement;if(!(P.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))renderPanel();
+}
+async function loadAll(first){
+ if(!user||loading)return;loading=true;
  const t=setTimeout(()=>{if(!ok.l){status='slow';soft()}},10000);
- try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch{db=null}
- if(!db){clearTimeout(t);status='nodb';render();return}
- const err=e=>{console.error(e);clearTimeout(t);status='err';soft()};
- db.collection('lists').onSnapshot(s=>{clearTimeout(t);const n={};s.docs.forEach(d=>{n[d.id]={...clone(d.data()),id:d.id}});lists=n;ok.l=1;status='';soft()},err);
- db.collection('cards').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]=norm({...clone(d.data()),id:d.id})});cards=n;ok.c=1;soft();
-  if(openId){const a=document.activeElement;if(!(P.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))renderPanel()}tickRem()},err);
- db.doc('settings/main').onSnapshot(s=>{settings=s.exists?clone(s.data()):null;ok.s=1;fillType();soft();tickRem()},err);
+ try{
+  const rows=[];
+  for(let from=0;;from+=1000){const r=await sb.from('docs').select('path,data').not('path','like','sent/%').not('path','like','push/%').range(from,from+999);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<1000)break}
+  const keep={},now=Date.now();
+  for(const p in recent)if(now-recent[p]<4000){const i=p.indexOf('/'),k=p.slice(0,i),id=p.slice(i+1);keep[p]=k==='lists'?lists[id]:k==='cards'?cards[id]:k==='boards'?boards[id]:k==='settings'?settings:undefined}
+  boards={};lists={};cards={};settings=null;
+  rows.forEach(r=>applyRow(r.path,r.data));
+  for(const p in keep)if(keep[p]!==undefined)applyRow(p,keep[p]||null);
+  ok.l=ok.c=ok.s=1;status='';
+  if(first&&!rows.length)seed();else ensureBoards();
+  if(!tzChecked){tzChecked=true;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(settings&&settings.tz!==tz)setSettings(()=>{},false)}
+  fillType();tabsKey='';soft();refreshPanel();tickRem();
+ }catch(e){console.error(e);status='err';soft()}
+ clearTimeout(t);loading=false;
 }
-function drawIcon(n){
- const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),r=n*.22;
- x.fillStyle='#4fb3e8';x.beginPath();x.moveTo(r,0);x.arcTo(n,0,n,n,r);x.arcTo(n,n,0,n,r);x.arcTo(0,n,0,0,r);x.arcTo(0,0,n,0,r);x.fill();
- const w=n*.2,g=n*.07,s=(n-3*w-2*g)/2;
- [[.56,'#fff'],[.4,'#fff'],[.26,'#fff']].forEach(([h,f],i)=>{x.fillStyle=f;x.fillRect(s+i*(w+g),n*.2,w,n*h)});
- x.fillStyle='#ff7a1a';x.fillRect(s,n*.2,w,n*.1);
- return c.toDataURL('image/png');
+function seed(){
+ boardsChecked=true;
+ putBoard({id:'phd',name:'PhD',order:1});putBoard({id:'personal',name:'Personal',order:2});
+ settings=clone(DEF);settings.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;save('settings/main',settings);
+ const n={phd:0,personal:0};
+ STARTER.forEach(([b,name])=>{n[b]++;putList({id:b+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),board:b,name,order:n[b]})});
+ toast('Welcome! Your PhD and Personal boards are ready.');
 }
-function setTray(){
- if(!desk||!desk.tray)return;
- desk.tray.set({icon:drawIcon(64),iconIsTemplate:false,toolTip:'Task board',menu:[
-  {label:'Open task board',click:()=>desk.window.show()},
-  {label:"Today's priorities",click:()=>{desk.window.show();showDue('today')}},
-  {label:'Completed',click:()=>{desk.window.show();location.hash='completed'}}]}).catch(()=>{});
+function subscribe(){
+ if(chan)sb.removeChannel(chan);
+ chan=sb.channel('docs-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+user.id},p=>{
+  const row=p.eventType==='DELETE'?p.old:p.new;if(!row||!row.path||/^(sent|push)\//.test(row.path))return;
+  if(Date.now()-(recent[row.path]||0)<4000)return;
+  applyRow(row.path,p.eventType==='DELETE'?null:row.data);
+  if(row.path==='settings/main')fillType();
+  soft();refreshPanel();
+ }).subscribe();
 }
-async function initDesk(){
- try{desk=window.claude&&window.claude.use?await window.claude.use('desktop'):null}catch{desk=null}
- if(desk&&desk.notification){
-  desk.app&&desk.app.dock&&desk.app.dock.setIcon(drawIcon(256)).catch(()=>{});
-  try{deskPerm=await desk.permissions.state()}catch{deskPerm={}}
-  if(deskPerm['menu-bar']==='granted')setTray();
- }else if(desk&&desk.install){try{deskInstall=await desk.install.state()}catch{deskInstall='unavailable'}}
- renderDesk();
+function renderAuth(){
+ if(libFail){V.innerHTML='<div class="authbox"><h1>Task board</h1><p class="msg err">Couldn’t load the sign-in library. Check your connection, then reload.</p></div>';return}
+ if(!sb||!authReady){V.innerHTML='<div class="authbox"><p>Loading…</p></div>';return}
+ if(recovering){
+  V.innerHTML=`<form class="authbox" id="recF"><h1>New password</h1><p>Choose a new password for your account.</p><label for="rP">New password</label><input id="rP" type="password" autocomplete="new-password" minlength="8" required><button class="primary">Save password</button><div class="msg" id="aMsg"></div></form>`;return}
+ const up=authMode==='up';
+ V.innerHTML=`<form class="authbox" id="authF"><h1>Task board</h1><p>${up?'Create your account. You only need to do this once.':'Sign in to see your boards.'}</p>
+<label for="aE">Email</label><input id="aE" type="email" autocomplete="email" required>
+<label for="aP">Password</label><input id="aP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" required>
+<button class="primary" id="aGo">${up?'Create account':'Sign in'}</button>
+<div class="msg ${authErr?'err':''}" id="aMsg"></div>
+<div class="row" style="gap:18px"><button type="button" class="linkbtn" data-a="authToggle">${up?'I already have an account':'First time here? Create an account'}</button>${up?'':'<button type="button" class="linkbtn" data-a="authReset">Forgot password</button>'}</div></form>`;
+ $('#aMsg').textContent=authMsg;
+ const em=ls.get('email');if(em)$('#aE').value=em;
+}
+async function doAuth(){
+ const email=$('#aE').value.trim(),password=$('#aP').value;ls.set('email',email);
+ $('#aGo').disabled=true;authErr=false;$('#aMsg').className='msg';$('#aMsg').textContent=authMode==='up'?'Creating your account…':'Signing in…';
+ let r;
+ try{
+  if(authMode==='up'){r=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(!r.error&&!r.data.session){authMode='in';authMsg='Account created. Check your email and click the confirmation link, then sign in here.'}}
+  else r=await sb.auth.signInWithPassword({email,password});
+  if(r.error){authErr=true;authMsg=r.error.message}else if(r.data&&r.data.session)authMsg='';
+ }catch(e){authErr=true;authMsg='Couldn’t reach the server. Check your connection.'}
+ if(!user)render();
+}
+async function doRecover(){
+ const r=await sb.auth.updateUser({password:$('#rP').value});
+ if(r.error){$('#aMsg').className='msg err';$('#aMsg').textContent=r.error.message;return}
+ recovering=false;history.replaceState(null,'',location.pathname+'#today');view='today';render();toast('Password updated.');
+}
+A.authToggle=()=>{authMode=authMode==='up'?'in':'up';authMsg='';authErr=false;render()};
+A.authReset=async()=>{
+ const email=$('#aE').value.trim();if(!email){authErr=true;authMsg='Type your email above first.';render();return}
+ ls.set('email',email);const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ authErr=!!r.error;authMsg=r.error?r.error.message:'If that email has an account, a reset link is on its way.';render();
+};
+function initAuth(){
+ if(!window.supabase||!window.supabase.createClient){libFail=true;render();return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((ev,session)=>{
+  const u=session&&session.user||null,changed=(u&&u.id)!==(user&&user.id);
+  user=u;authReady=true;
+  if(ev==='PASSWORD_RECOVERY'){recovering=true;render();return}
+  if(/access_token|type=|error=/.test(location.hash)){history.replaceState(null,'',location.pathname+'#today');view='today'}
+  if(!changed){if(ev==='INITIAL_SESSION'||!user)render();return}
+  if(user){
+   ok={l:0,c:0,s:0};status='loading';boards={};lists={};cards={};settings=null;boardsChecked=false;tzChecked=false;render();
+   setTimeout(()=>{loadAll(true);subscribe()},0);
+  }else{
+   if(chan){sb.removeChannel(chan);chan=null}
+   boards={};lists={};cards={};settings=null;ok={l:0,c:0,s:0};if(openId)closePanel(true);render();
+  }
+ });
 }
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderDesk()});
+addEventListener('appinstalled',()=>{installEvt=null;renderDesk()});
+
 route();
-initDb();
-initDesk();
+initAuth();
 setInterval(tickRem,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickRem();soft()}});
+setInterval(()=>{if(user&&!document.hidden)loadAll()},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user){loadAll();tickRem()}});
 }
 </script>
 </body>
