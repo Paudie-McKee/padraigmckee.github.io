@@ -1,5 +1,5 @@
-// Service worker: lets the board install as an app, open offline, and show notifications.
-const CACHE = 'tasks-v1';
+// Service worker: lets the board install as an app, open offline, and receive reminder notifications.
+const CACHE = 'tasks-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -29,13 +29,32 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// Clicking a notification brings the board to the front.
+// Reminders sent by the Supabase scheduler arrive here, even when the board is closed.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Task board', {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || undefined,
+    data: { url: d.url || './' }
+  }));
+});
+
+// Clicking a notification opens the board at the right view.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) if ('focus' in c) return c.focus();
-      return self.clients.openWindow('./');
+      for (const c of list) {
+        if ('focus' in c) {
+          if ('navigate' in c) c.navigate(url).catch(() => {});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
     })
   );
 });
